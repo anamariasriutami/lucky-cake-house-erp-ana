@@ -10,7 +10,7 @@ import { resetPrototype } from '../lib/prototypeDb'
 import { DATA_MODE } from '../lib/api'
 
 /** Menu sidebar. `to` = alamat halaman daftar. */
-const MENU: { section: string; items: { label: string; to: string; icon: string }[] }[] = [
+const MENU: { section: string; items: { label: string; to: string; icon: string; end?: boolean }[] }[] = [
   {
     section: 'Manufacturing',
     items: [
@@ -39,6 +39,16 @@ const MENU: { section: string; items: { label: string; to: string; icon: string 
       { label: 'Deliveries', to: '/deliveries', icon: 'package' },
     ],
   },
+  {
+    // Tugas 12: rekap Vendor Bill dan Customer Invoice
+    section: 'Invoicing',
+    items: [
+      // end: aktif hanya di /invoicing persis, bukan di /invoicing/customer-invoices
+      { label: 'Overview', to: '/invoicing', icon: 'inventory', end: true },
+      { label: 'Customer Invoices', to: '/invoicing/customer-invoices', icon: 'reports' },
+      { label: 'Vendor Bills', to: '/invoicing/vendor-bills', icon: 'reports' },
+    ],
+  },
 ]
 
 /** Judul header sesuai alamat halaman. */
@@ -56,6 +66,7 @@ const TITLES: [string, string][] = [
   ['/quotations', 'Sales'],
   ['/sales-orders', 'Sales'],
   ['/deliveries', 'Inventory'],
+  ['/invoicing', 'Invoicing'],
 ]
 
 function Sidebar() {
@@ -76,13 +87,14 @@ function Sidebar() {
       <nav className="flex-1 py-4 px-3 overflow-y-auto">
         {MENU.map((group, g) => (
           <div key={group.section}>
-            <p className={`text-white/30 text-[10px] font-semibold uppercase tracking-widest px-2 mb-2 ${g > 0 ? 'mt-5' : ''}`}>{group.section}</p>
+            <p className={`text-white/30 text-[10px] font-semibold uppercase tracking-widest px-2 mb-2 ${g > 0 ? 'mt-4' : ''}`}>{group.section}</p>
             {group.items.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
+                end={item.end}
                 className={({ isActive }) =>
-                  `w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all mb-0.5 ${
+                  `w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all mb-0.5 ${
                     isActive ? 'text-white bg-[#C8892A]/20 border border-[#C8892A]/30' : 'text-white/60 hover:text-white hover:bg-white/5 border border-transparent'
                   }`
                 }

@@ -32,6 +32,8 @@ export function ListPage<T extends { id: number }>({
   rowTo,
   filters = [],
   empty = 'Belum ada data.',
+  footer,
+  note,
 }: {
   title: string
   crumbs: string[]
@@ -45,6 +47,11 @@ export function ListPage<T extends { id: number }>({
   rowTo: (row: T) => string // alamat form saat baris diklik
   filters?: Filter<T>[]
   empty?: string
+  // Baris TOTAL di bawah tabel (opsional). Kuncinya = label kolom, contoh { Total: 'Rp3.552.000' }.
+  // Dihitung dari baris yang sedang tampil, jadi ikut berubah saat filter atau search dipakai.
+  footer?: (shown: T[]) => Record<string, React.ReactNode>
+  // Kalimat di bawah tabel (opsional). Kalau tidak diisi, pakai kalimat bawaan.
+  note?: (shown: T[]) => string
 }) {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
@@ -139,10 +146,23 @@ export function ListPage<T extends { id: number }>({
                   </tr>
                 ))}
               </tbody>
+              {footer && shown.length > 0 && (
+                <tfoot>
+                  <tr className="border-t border-[#E5D5C0] font-bold text-[#2C1A10]" style={{ backgroundColor: '#FDF8F0' }}>
+                    {columns.map((c, i) => (
+                      <td key={c.label} className={`px-3 py-2.5 ${ALIGN[c.align ?? 'left']}`}>
+                        {i === 0 ? 'TOTAL' : footer(shown)[c.label] ?? ''}
+                      </td>
+                    ))}
+                  </tr>
+                </tfoot>
+              )}
             </table>
           </div>
         )}
-        <p className="mt-3 text-xs text-gray-400">{shown.length} data. Klik baris untuk melihat, mengubah, atau menghapus.</p>
+        <p className="mt-3 text-xs text-gray-400">
+          {note ? note(shown) : `${shown.length} data. Klik baris untuk melihat, mengubah, atau menghapus.`}
+        </p>
       </div>
     </div>
   )

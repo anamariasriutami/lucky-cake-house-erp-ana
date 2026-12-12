@@ -24,6 +24,7 @@ import { CustomerForm, CustomerList } from './pages/Customers'
 import { QuotationList, SalesOrderForm, SalesOrderList } from './pages/Sales'
 import { DeliveryForm, DeliveryList } from './pages/Deliveries'
 import { InvoiceForm, InvoiceList } from './pages/Invoices'
+import { InvoicingBills, InvoicingInvoices, InvoicingOverview } from './pages/Invoicing'
 
 export default function App() {
   return (
@@ -72,6 +73,11 @@ export default function App() {
         <Route path="invoices/:id" element={<InvoiceForm />} />
         <Route path="deliveries" element={<DeliveryList />} />
         <Route path="deliveries/:id" element={<DeliveryForm />} />
+
+        {/* Invoicing (Tugas 12): rekap Customer Invoice dan Vendor Bill */}
+        <Route path="invoicing" element={<InvoicingOverview />} />
+        <Route path="invoicing/customer-invoices" element={<InvoicingInvoices />} />
+        <Route path="invoicing/vendor-bills" element={<InvoicingBills />} />
 
         <Route path="*" element={<Navigate to="/products" replace />} />
       </Route>
