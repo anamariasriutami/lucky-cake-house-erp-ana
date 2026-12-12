@@ -138,7 +138,7 @@ export function InvoiceForm() {
               <Input id="invsrc" value={so.reference} readOnly className="bg-[#FDF8F0]" />
             </FormField>
             <FormField label="Payment Terms" id="invterms">
-              <Input id="invterms" value={so.payment_terms} readOnly className="bg-[#FDF8F0]" />
+              <Input id="invterms" value={inv.payment_terms ?? so.payment_terms ?? ''} readOnly className="bg-[#FDF8F0]" />
             </FormField>
           </div>
 

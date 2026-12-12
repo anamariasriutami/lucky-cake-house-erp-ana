@@ -172,6 +172,7 @@ export type InvoiceRow = {
   sales_order_id: number
   customer_id: number
   invoice_date: string
+  payment_terms?: string | null
   state: 'Draft' | 'Posted'
   payment_state: 'Not Paid' | 'Paid'
   untaxed_amount: string
