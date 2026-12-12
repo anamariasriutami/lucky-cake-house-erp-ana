@@ -77,7 +77,9 @@ export default function App() {
         {/* Invoicing (Tugas 12): rekap Customer Invoice dan Vendor Bill */}
         <Route path="invoicing" element={<InvoicingOverview />} />
         <Route path="invoicing/customer-invoices" element={<InvoicingInvoices />} />
+        <Route path="invoicing/customer-invoices/:id" element={<InvoiceForm />} />
         <Route path="invoicing/vendor-bills" element={<InvoicingBills />} />
+        <Route path="invoicing/vendor-bills/:id" element={<BillForm />} />
 
         <Route path="*" element={<Navigate to="/products" replace />} />
       </Route>

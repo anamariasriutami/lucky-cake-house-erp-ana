@@ -35,8 +35,8 @@ const MENU: { section: string; items: { label: string; to: string; icon: string;
       { label: 'Customers', to: '/customers', icon: 'user' },
       { label: 'Quotations', to: '/quotations', icon: 'purchases' },
       { label: 'Sales Orders', to: '/sales-orders', icon: 'sales' },
-      { label: 'Customer Invoices', to: '/invoices', icon: 'reports' },
-      { label: 'Deliveries', to: '/deliveries', icon: 'package' },
+      // Customer Invoices pindah ke menu Invoicing (Tugas 12), sama seperti Odoo.
+      // Deliveries tetap bisa dibuka dari tombol Delivery di form Sales Order.
     ],
   },
   {

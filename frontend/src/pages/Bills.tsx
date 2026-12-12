@@ -11,7 +11,7 @@
 //   6. Validate           → Paid, Amount Due Rp0
 // ============================================================================
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { dateText, qty, rupiah, todayIso, toNum } from '../lib/format'
 import { showError, useLoad } from '../lib/hooks'
@@ -60,6 +60,9 @@ type Form = { bill_reference: string; bill_date: string; accounting_date: string
 
 export function BillForm() {
   const { id } = useParams()
+  // Dibuka dari menu Invoicing (Tugas 12)? Alamatnya /invoicing/vendor-bills/:id.
+  // Isi form sama, hanya breadcrumb, tombol kembali, label tombol bayar, dan kotak Info yang menyesuaikan.
+  const inInvoicing = useLocation().pathname.startsWith('/invoicing')
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const [bill, setBill] = useState<BillRow | null>(null)
@@ -164,14 +167,20 @@ export function BillForm() {
     : !posted
       ? { id: 'bill-post', label: 'Post', run: post }
       : !paid
-        ? { id: 'bill-pay', label: 'Register Payment', run: async () => setPaying(true) }
+        ? { id: 'bill-pay', label: inInvoicing ? 'Pay' : 'Register Payment', run: async () => setPaying(true) }
         : null
 
   const title = posted ? bill!.reference : 'Draft Bill'
 
   return (
     <div className="p-5">
-      <Breadcrumb items={[{ label: 'Vendor Bills', to: '/bills' }, { label: po.reference, to: `/rfq/${po.id}` }, title ?? 'Draft Bill']} />
+      <Breadcrumb
+        items={
+          inInvoicing
+            ? [{ label: 'Invoicing', to: '/invoicing' }, { label: 'Vendor Bills', to: '/invoicing/vendor-bills' }, title ?? 'Draft Bill']
+            : [{ label: 'Vendor Bills', to: '/bills' }, { label: po.reference, to: `/rfq/${po.id}` }, title ?? 'Draft Bill']
+        }
+      />
       <h2 className="text-xl font-bold text-[#2C1A10] mb-4">Form Vendor Bill</h2>
 
       <div className="flex gap-5">
@@ -280,20 +289,31 @@ export function BillForm() {
               {posted && (
                 <div className="flex justify-between pt-1.5 border-t border-[#E5D5C0] font-bold text-[#2C1A10]">
                   <span>Amount Due:</span>
-                  <span id="bill-due">{rupiah(bill!.amount_due)}</span>
+                  <span id="bill-due" className={inInvoicing && toNum(bill!.amount_due) > 0 ? 'text-[#C2570C]' : ''}>{rupiah(bill!.amount_due)}</span>
                 </div>
               )}
             </div>
           </div>
 
-          <FormBar backTo="/bills" />
+          <FormBar backTo={inInvoicing ? '/invoicing/vendor-bills' : '/bills'} />
         </Card>
 
         <div className="w-64 space-y-4">
+          {inInvoicing ? (
+            <InfoBox>
+              Dibuka dari rekap Vendor Bills.{' '}
+              {paid
+                ? 'Bill sudah dibayar, jadi Amount Due Rp0.'
+                : posted
+                  ? `Bill sudah Posted tetapi belum dibayar, jadi Amount Due masih ${rupiah(bill!.amount_due)}. Tombol Pay dipakai untuk mencatat pembayaran ke vendor.`
+                  : 'Bill masih Draft. Klik Post supaya menjadi tagihan.'}
+            </InfoBox>
+          ) : (
           <InfoBox>
             Tahapan: <strong>Create Bill</strong> → <strong>Save</strong> → <strong>Post</strong> → <strong>Register Payment</strong> → <strong>Validate</strong>.
             Baris tagihan disalin otomatis dari Purchase Order.
           </InfoBox>
+          )}
         </div>
       </div>
 

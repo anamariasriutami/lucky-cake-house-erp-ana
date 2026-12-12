@@ -6,7 +6,7 @@
 //          → Pay → Create Payment → PAID
 // ============================================================================
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { dateText, qty, rupiah, toNum } from '../lib/format'
 import { showError, useLoad } from '../lib/hooks'
@@ -50,6 +50,9 @@ export function InvoiceList() {
 
 export function InvoiceForm() {
   const { id } = useParams()
+  // Dibuka dari menu Invoicing (Tugas 12)? Alamatnya /invoicing/customer-invoices/:id.
+  // Isi form sama, hanya breadcrumb, tombol kembali, dan kotak Info yang menyesuaikan.
+  const inInvoicing = useLocation().pathname.startsWith('/invoicing')
   const [inv, setInv] = useState<InvoiceRow | null>(null)
   const [paying, setPaying] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -98,7 +101,13 @@ export function InvoiceForm() {
 
   return (
     <div className="p-5">
-      <Breadcrumb items={[{ label: 'Invoices', to: '/invoices' }, { label: so.reference, to: `/sales-orders/${so.id}` }, title]} />
+      <Breadcrumb
+        items={
+          inInvoicing
+            ? [{ label: 'Invoicing', to: '/invoicing' }, { label: 'Customer Invoices', to: '/invoicing/customer-invoices' }, title]
+            : [{ label: 'Invoices', to: '/invoices' }, { label: so.reference, to: `/sales-orders/${so.id}` }, title]
+        }
+      />
       <h2 className="text-xl font-bold text-[#2C1A10] mb-4">Form Customer Invoice</h2>
 
       <div className="flex gap-5">
@@ -199,20 +208,31 @@ export function InvoiceForm() {
               {posted && (
                 <div className="flex justify-between pt-1.5 border-t border-[#E5D5C0] font-bold text-[#2C1A10]">
                   <span>Amount Due:</span>
-                  <span id="inv-due">{rupiah(inv.amount_due)}</span>
+                  <span id="inv-due" className={inInvoicing && toNum(inv.amount_due) > 0 ? 'text-[#C2570C]' : ''}>{rupiah(inv.amount_due)}</span>
                 </div>
               )}
             </div>
           </div>
 
-          <FormBar backTo="/invoices" />
+          <FormBar backTo={inInvoicing ? '/invoicing/customer-invoices' : '/invoices'} />
         </Card>
 
         <div className="w-64 space-y-4">
+          {inInvoicing ? (
+            <InfoBox>
+              Dibuka dari rekap Customer Invoices.{' '}
+              {paid
+                ? 'Invoice sudah dibayar, jadi Amount Due Rp0.'
+                : posted
+                  ? `Invoice sudah Posted tetapi belum dibayar, jadi Amount Due masih ${rupiah(inv.amount_due)}. Tombol Pay dipakai untuk mencatat pembayaran.`
+                  : 'Invoice masih Draft. Klik Confirm supaya menjadi tagihan (Posted).'}
+            </InfoBox>
+          ) : (
           <InfoBox>
             Tahapan: <strong>Create Invoice</strong> → <strong>Confirm</strong> → <strong>Pay</strong> → <strong>Create Payment</strong>. Baris
             tagihan disalin otomatis dari Sales Order.
           </InfoBox>
+          )}
         </div>
       </div>
 

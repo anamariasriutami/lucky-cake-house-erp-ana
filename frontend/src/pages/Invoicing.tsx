@@ -277,7 +277,7 @@ function DocList({
       })}
       note={(shown) => {
         const paid = shown.filter((d) => d.paid).length
-        return `${shown.length} ${noun}: ${paid} Paid, ${shown.length - paid} Not Paid. Klik baris untuk membuka detailnya.`
+        return `${shown.length} ${noun}: ${paid} Paid, ${shown.length - paid} Not Paid.`
       }}
     />
   )
@@ -294,7 +294,7 @@ export function InvoicingInvoices() {
       rows={data ? data.filter((r) => r.state === 'Posted').map(fromInvoice) : null}
       loading={loading}
       error={error}
-      rowTo={(d) => `/invoices/${d.id}`}
+      rowTo={(d) => `/invoicing/customer-invoices/${d.id}`}
     />
   )
 }
@@ -310,7 +310,7 @@ export function InvoicingBills() {
       rows={data ? data.filter((r) => r.state === 'Posted').map(fromBill) : null}
       loading={loading}
       error={error}
-      rowTo={(d) => `/bills/${d.id}`}
+      rowTo={(d) => `/invoicing/vendor-bills/${d.id}`}
     />
   )
 }
